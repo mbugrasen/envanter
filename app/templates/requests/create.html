@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% import "macros/form_field.html" as forms %}
+
+{% block title %}Yeni Talep Oluştur{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0"><i class="bi bi-cart-plus"></i> Yeni Talep Oluştur</h4>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('requests.create') }}">
+                    {{ form.hidden_tag() }}
+
+                    {{ forms.render_field(form.item_id) }}
+                    {{ forms.render_field(form.quantity) }}
+                    {{ forms.render_field(form.request_note) }}
+
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                        <a href="{{ url_for('requests.index') }}" class="btn btn-outline-secondary">İptal</a>
+                        {{ form.submit(class="btn btn-primary") }}
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

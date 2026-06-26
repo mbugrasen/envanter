@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+
+{% block title %}Envanter Listesi{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-list-task"></i> <span data-i18n="inv_title">Envanter Listesi</span></h2>
+    <div>
+        {% if current_user.role.value in ('admin', 'inventory_manager') %}
+        <a href="{{ url_for('inventory.create') }}" class="btn btn-success me-2">
+            <i class="bi bi-plus-circle"></i> <span data-i18n="inv_add">Yeni Ürün Ekle</span>
+        </a>
+        {% endif %}
+        <a href="{{ url_for('requests.create') }}" class="btn btn-primary">
+            <i class="bi bi-cart-plus"></i> <span data-i18n="inv_quick_request">Hızlı Talep Oluştur</span>
+        </a>
+    </div>
+</div>
+
+<form method="GET" action="{{ url_for('inventory.index') }}" class="row g-3 mb-4">
+    <div class="col-md-5">
+        <input type="text" class="form-control" name="q" placeholder="Ürün ara..." value="{{ q }}" data-i18n="inv_search">
+    </div>
+    <div class="col-md-4">
+        <select class="form-select" name="category_id">
+            <option value="" data-i18n="inv_all_categories">Tüm Kategoriler</option>
+            {% for cat in categories %}
+                <option value="{{ cat.id }}" {% if category_id == cat.id %}selected{% endif %}>{{ cat.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-3">
+        <button type="submit" class="btn btn-secondary w-100"><i class="bi bi-search"></i> <span data-i18n="inv_filter_btn">Ara / Filtrele</span></button>
+    </div>
+</form>
+
+<div class="card shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover table-striped align-middle mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th scope="col" data-i18n="inv_col_id">ID</th>
+                        <th scope="col" data-i18n="inv_col_category">Kategori</th>
+                        <th scope="col" data-i18n="inv_col_name">Ürün Adı</th>
+                        <th scope="col" data-i18n="inv_col_desc">Açıklama</th>
+                        <th scope="col" class="text-center" data-i18n="inv_col_critical">Kritik Seviye</th>
+                        <th scope="col" class="text-center" data-i18n="inv_col_stock">Mevcut Stok</th>
+                        <th scope="col" class="text-center" data-i18n="inv_col_status">Durum</th>
+                        <th scope="col" class="text-end" data-i18n="inv_col_action">İşlem</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in items %}
+                    <tr class="{% if item.quantity <= item.critical_stock_level %}table-danger{% endif %}">
+                        <td class="fw-bold text-secondary">#{{ item.id }}</td>
+                        <td>
+                            {% if item.category %}
+                                <span class="badge bg-secondary">{{ item.category.name }}</span>
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+                        <td class="fw-bold"><a href="{{ url_for('inventory.detail', item_id=item.id) }}" class="text-decoration-none">{{ item.name }}</a></td>
+                        <td class="text-muted small">{{ item.description or '-' }}</td>
+                        <td class="text-center">{{ item.critical_stock_level }}</td>
+                        <td class="text-center fw-bold fs-5">{{ item.quantity }}</td>
+                        <td class="text-center">
+                            {% if item.quantity <= item.critical_stock_level %}
+                                <span class="badge bg-danger"><i class="bi bi-exclamation-triangle"></i> Kritik</span>
+                            {% else %}
+                                <span class="badge bg-success">Yeterli</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end">
+                            <a href="{{ url_for('requests.create', item_id=item.id) }}" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-cart-plus"></i> Talep Et
+                            </a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="8" class="text-center py-4 text-muted">
+                            <i class="bi bi-inbox fs-3 d-block mb-2"></i>
+                            Kayıtlı envanter kalemi bulunamadı.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- Pagination -->
+        {% if pagination and pagination.pages > 1 %}
+        <div class="card-footer bg-white d-flex justify-content-center pt-3 pb-1 border-top-0">
+            <nav aria-label="Page navigation">
+                <ul class="pagination pagination-sm">
+                    <li class="page-item {% if not pagination.has_prev %}disabled{% endif %}">
+                        <a class="page-link" href="{{ url_for('inventory.index', page=pagination.prev_num, q=q, category_id=category_id) }}" tabindex="-1"><i class="bi bi-chevron-left"></i></a>
+                    </li>
+                    {% for page_num in pagination.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+                        {% if page_num %}
+                            <li class="page-item {% if page_num == pagination.page %}active{% endif %}">
+                                <a class="page-link" href="{{ url_for('inventory.index', page=page_num, q=q, category_id=category_id) }}">{{ page_num }}</a>
+                            </li>
+                        {% else %}
+                            <li class="page-item disabled"><span class="page-link">...</span></li>
+                        {% endif %}
+                    {% endfor %}
+                    <li class="page-item {% if not pagination.has_next %}disabled{% endif %}">
+                        <a class="page-link" href="{{ url_for('inventory.index', page=pagination.next_num, q=q, category_id=category_id) }}"><i class="bi bi-chevron-right"></i></a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

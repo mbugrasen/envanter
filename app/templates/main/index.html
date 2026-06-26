@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block title %}Ana Sayfa — Envanter Takip Sistemi{% endblock %}
+
+{% block content %}
+<div class="text-center py-4 mb-4">
+    <h1 data-i18n="main_title">📦 Envanter ve Talep Takip Sistemi</h1>
+    <p class="lead text-muted" data-i18n="main_subtitle">Envanter yönetimi ve talep süreçlerinizi tek bir yerden takip edin.</p>
+    {% if not current_user.is_authenticated %}
+    <div class="mt-4">
+        <a href="{{ url_for('auth.login') }}" class="btn btn-primary btn-lg me-2" data-i18n="btn_login">Giriş Yap</a>
+        <a href="{{ url_for('auth.register') }}" class="btn btn-outline-secondary btn-lg" data-i18n="btn_register">Kayıt Ol</a>
+    </div>
+    {% endif %}
+</div>
+
+{% if current_user.is_authenticated %}
+<div class="row g-4 mb-4">
+    <!-- Total Items -->
+    <div class="col-md-3">
+        <div class="card bg-primary text-white h-100 shadow-sm border-0">
+            <div class="card-body d-flex flex-column justify-content-center align-items-center text-center">
+                <i class="bi bi-box-seam display-4 mb-2"></i>
+                <h5 class="card-title" data-i18n="stat_total_items">Toplam Ürün</h5>
+                <h2 class="fw-bold">{{ stats.total_items }}</h2>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Critical Items -->
+    <div class="col-md-3">
+        <div class="card bg-danger text-white h-100 shadow-sm border-0">
+            <div class="card-body d-flex flex-column justify-content-center align-items-center text-center">
+                <i class="bi bi-exclamation-triangle display-4 mb-2"></i>
+                <h5 class="card-title" data-i18n="stat_critical">Kritik Stok</h5>
+                <h2 class="fw-bold">{{ stats.critical_items }}</h2>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Total Requests -->
+    <div class="col-md-3">
+        <div class="card bg-success text-white h-100 shadow-sm border-0">
+            <div class="card-body d-flex flex-column justify-content-center align-items-center text-center">
+                <i class="bi bi-inbox display-4 mb-2"></i>
+                <h5 class="card-title" data-i18n="stat_total_requests">Toplam Talep</h5>
+                <h2 class="fw-bold">{{ stats.total_requests }}</h2>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Pending Requests -->
+    <div class="col-md-3">
+        <div class="card bg-warning text-dark h-100 shadow-sm border-0">
+            <div class="card-body d-flex flex-column justify-content-center align-items-center text-center">
+                <i class="bi bi-hourglass-split display-4 mb-2"></i>
+                <h5 class="card-title" data-i18n="stat_pending">Bekleyen Talep</h5>
+                <h2 class="fw-bold">{{ stats.pending_requests }}</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-8 mx-auto">
+        <div class="card shadow-sm border-0">
+            <div class="card-body">
+                <h5 class="card-title text-center mb-4" data-i18n="chart_title">Genel Durum Grafiği</h5>
+                <div style="height: 300px; position: relative;">
+                    <canvas id="dashboardChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+{% if current_user.is_authenticated %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const ctx = document.getElementById('dashboardChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: ['Toplam Ürün', 'Kritik Stok', 'Toplam Talep', 'Bekleyen Talep'],
+                datasets: [{
+                    label: 'Adet',
+                    data: [
+                        {{ stats.total_items }}, 
+                        {{ stats.critical_items }}, 
+                        {{ stats.total_requests }}, 
+                        {{ stats.pending_requests }}
+                    ],
+                    backgroundColor: [
+                        'rgba(67, 97, 238, 0.7)',
+                        'rgba(220, 53, 69, 0.7)',
+                        'rgba(25, 135, 84, 0.7)',
+                        'rgba(255, 193, 7, 0.7)'
+                    ],
+                    borderColor: [
+                        'rgb(67, 97, 238)',
+                        'rgb(220, 53, 69)',
+                        'rgb(25, 135, 84)',
+                        'rgb(255, 193, 7)'
+                    ],
+                    borderWidth: 1,
+                    borderRadius: 5
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+    });
+</script>
+{% endif %}
+{% endblock %}
