@@ -1,5 +1,8 @@
 # Envanter ve Talep Takip Sistemi
 
+## Projenin Demo Videosu
+https://drive.google.com/file/d/1fQrh-2Rdh3arJJDkXa0nf6-aO4qizbEK/view?usp=drive_link
+
 ## Projenin Amacı
 Bu proje, şirket içi bir "Envanter ve Talep Takip Sistemi" oluşturmayı hedeflemektedir. Çalışanların kurum içindeki donanım veya sarf malzemesi ihtiyaçlarını sistem üzerinden talep edebilmesi, bu taleplerin yetkililer tarafından stok kontrolüne tabi tutularak onaylanıp veya reddedilerek yönetilmesi ve her bir işlemin detaylı tarihçesiyle kayıt altına alınması sağlanmaktadır. Süreç, şeffaflığı ve operasyonel verimliliği artırmak üzere tasarlanmıştır.
 
